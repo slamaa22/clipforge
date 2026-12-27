@@ -282,5 +282,26 @@ def test_stream_upload_endpoint():
         shutil.rmtree(UPLOADS_DIR / body["stream_id"], ignore_errors=True)
 
 
+def test_select_pcm_tmp_dir_fallback(monkeypatch):
+    import shutil
+    from collections import namedtuple
+    from clipper.highlights import _select_pcm_tmp_dir
+
+    Usage = namedtuple("Usage", ["total", "used", "free"])
+    with tempfile.TemporaryDirectory() as td:
+        fallback = Path(td) / "disk_cache"
+        # Simulate default Docker /dev/shm (64 MB) while needing 764 MB
+        monkeypatch.setattr(shutil, "disk_usage", lambda _: Usage(64 * 1024**2, 0, 64 * 1024**2))
+        chosen = _select_pcm_tmp_dir(764_160_000, fallback)
+        assert chosen == fallback
+        assert fallback.exists()
+
+        # Simulate large /dev/shm (4 GB) -> uses fast RAM disk
+        monkeypatch.setattr(shutil, "disk_usage", lambda _: Usage(4 * 1024**3, 0, 4 * 1024**3))
+        chosen_shm = _select_pcm_tmp_dir(764_160_000, fallback)
+        assert chosen_shm == Path("/dev/shm")
+
+
+
 
 

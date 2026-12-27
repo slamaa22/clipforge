@@ -26,7 +26,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html, body { height: 100%; overflow-x: hidden; }
 
 body {
   margin: 0;
@@ -45,9 +45,10 @@ body {
 /* App Shell */
 .app-shell {
   display: grid;
-  grid-template-columns: 264px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
 }
+.app-shell > * { min-width: 0; }
 
 /* Sidebar */
 .sidebar {
@@ -178,9 +179,10 @@ body {
 
 /* Main Area */
 .main-area {
-  padding: 26px 34px 70px;
+  padding: 24px 28px 70px;
   max-width: 1460px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -213,6 +215,8 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 22px;
+  min-width: 0;
+  overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
 
@@ -220,6 +224,7 @@ body {
 
 .section-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -231,6 +236,7 @@ body {
 /* Source Switcher Tabs */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -259,10 +265,15 @@ body {
 /* Hero Upload Grid */
 .autopilot-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
+.autopilot-grid > *,
+.calibration-grid > *,
+.accounts-grid > *,
+.clips-grid > *,
+.inline-2col > * { min-width: 0; }
 
 /* Dropzone */
 .dropzone {
@@ -383,6 +394,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 10px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -421,12 +433,14 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 14px;
-  max-height: 135px;
+  max-height: 155px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--text-soft);
   line-height: 1.55;
 }
+#pipelineStatusTitle { overflow-wrap: anywhere; min-width: 0; }
 
 /* Forms & Inputs */
 .field { margin-bottom: 14px; }
@@ -989,9 +1003,12 @@ input:focus, select:focus, textarea:focus {
 .view-panel.active { display: block; }
 
 /* Responsive */
-@media (max-width: 1120px) {
+@media (max-width: 1240px) {
   .autopilot-grid, .calibration-grid, .accounts-grid { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 960px) {
   .stepper { grid-template-columns: repeat(2, 1fr); }
 }
 

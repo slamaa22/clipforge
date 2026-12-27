@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import urllib.request
@@ -487,6 +488,20 @@ def _transcribe_vod_chunk_worker(args: tuple[int, int, int, str, str]) -> tuple[
     return chunk_idx, out
 
 
+def _select_pcm_tmp_dir(required_bytes: int, fallback_dir: Path) -> Path:
+    """Use /dev/shm only when it has ample free space (Docker defaults to 64MB); otherwise use disk."""
+    margin_bytes = required_bytes + 128 * 1024 * 1024
+    shm = Path("/dev/shm")
+    if shm.is_dir():
+        try:
+            if shutil.disk_usage(shm).free >= margin_bytes:
+                return shm
+        except OSError:
+            pass
+    fallback_dir.mkdir(parents=True, exist_ok=True)
+    return fallback_dir
+
+
 def transcribe_full_vod(
     audio_path: Path,
     vod_id: str,
@@ -516,8 +531,9 @@ def transcribe_full_vod(
     if total_secs <= 0:
         return []
 
-    shm_dir = "/dev/shm" if Path("/dev/shm").is_dir() else None
-    tmp_file = tempfile.NamedTemporaryFile(dir=shm_dir, prefix=f"vod_{vod_id}_", suffix=".npy", delete=False)
+    estimated_bytes = int(pcm_1d.nbytes)
+    tmp_dir = _select_pcm_tmp_dir(estimated_bytes, target_cache.parent)
+    tmp_file = tempfile.NamedTemporaryFile(dir=str(tmp_dir), prefix=f"vod_{vod_id}_", suffix=".npy", delete=False)
     tmp_path = Path(tmp_file.name)
     tmp_file.close()
 
@@ -530,7 +546,8 @@ def transcribe_full_vod(
         results: dict[int, list[dict[str, Any]]] = {}
         done = 0
         total_chunks = max(1, len(chunks))
-        if len(chunks) <= 1 or num_workers <= 1:
+        eff_workers = min(num_workers, len(chunks), max(1, (os.cpu_count() or 2) // 2))
+        if len(chunks) <= 1 or eff_workers <= 1:
             for item in chunks:
                 idx, segs = _transcribe_vod_chunk_worker(item)
                 results[idx] = segs
@@ -539,7 +556,7 @@ def transcribe_full_vod(
                     pct = 18 + int(24 * (done / total_chunks))
                     progress_cb("transcribe", pct, f"Whisper KI transkribiert Stream ({done}/{total_chunks} Blöcke)...")
         else:
-            with ProcessPoolExecutor(max_workers=min(num_workers, len(chunks))) as ex:
+            with ProcessPoolExecutor(max_workers=eff_workers) as ex:
                 futs = [ex.submit(_transcribe_vod_chunk_worker, item) for item in chunks]
                 for fut in as_completed(futs):
                     idx, segs = fut.result()
@@ -553,7 +570,7 @@ def transcribe_full_vod(
             all_segs.extend(results[idx])
     finally:
         if tmp_path.exists():
-            tmp_path.unlink()
+            tmp_path.unlink(missing_ok=True)
 
     target_cache.parent.mkdir(parents=True, exist_ok=True)
     target_cache.write_text(
