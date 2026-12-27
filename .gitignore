@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+secrets/
+uploads/
+output/
+samples/
+browser_profile/
+*.log
+.DS_Store

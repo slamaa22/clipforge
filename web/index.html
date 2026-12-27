@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClipForge // Viral Stream Autopilot Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CLIPFORGE</div>
+          <div class="brand-sub" id="sidebarCreator">AYZEKAT // AUTOPILOT</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-view="autopilot" onclick="switchView('autopilot')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Stream &amp; Autopilot</span>
+        </button>
+        <button class="nav-item" data-view="clips" onclick="switchView('clips')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          <span>Clips Studio</span>
+          <span class="nav-badge" id="navClipCount">0</span>
+        </button>
+        <button class="nav-item" data-view="accounts" onclick="switchView('accounts')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Konten verknüpfen</span>
+          <span class="nav-badge" id="navAccountCount">0/3</span>
+        </button>
+        <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Studio &amp; Facecam</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title">System &amp; Konten</div>
+        <div class="health-row">
+          <span><span class="dot off" id="dotTiktok"></span>TikTok</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="lblTiktok">Offline</span>
+        </div>
+        <div class="health-row">
+          <span><span class="dot off" id="dotYoutube"></span>YouTube Shorts</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="lblYoutube">Offline</span>
+        </div>
+        <div class="health-row">
+          <span><span class="dot off" id="dotInstagram"></span>Instagram Reels</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="lblInstagram">Offline</span>
+        </div>
+        <div class="health-row" style="padding-top:6px;border-top:1px solid var(--border)">
+          <span><span class="dot off" id="dotOllama"></span>KI-Editor (Ollama)</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)" id="lblOllama">Prüfe...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- ==================== VIEW 1: STREAM & AUTOPILOT ==================== -->
+      <section class="view-panel active" id="view-autopilot">
+        <div class="page-header">
+          <div>
+            <h1>Stream hochladen &amp; vollautomatisch viral gehen</h1>
+            <p>Stream-Aufnahme ablegen oder Twitch VOD einfügen — KI erkennt Storytimes &amp; Highlights, schneidet 9:16 Clips mit Captions und postet automatisch.</p>
+          </div>
+          <div class="segmented" role="tablist">
+            <button id="srcBtnUpload" class="active" onclick="setSourceMode('upload')">Stream-Datei hochladen</button>
+            <button id="srcBtnTwitch" onclick="setSourceMode('twitch')">Twitch VOD importieren</button>
+          </div>
+        </div>
+
+        <div class="autopilot-grid">
+          <!-- Left: Upload / Twitch Source -->
+          <div class="card-panel">
+            <!-- Mode A: File Upload -->
+            <div id="sourceUploadPane">
+              <div class="section-title">
+                <span>1. Stream-Aufnahme hochladen</span>
+                <span class="chip purple">Streaming-Upload (bis 20+ GB)</span>
+              </div>
+
+              <div class="dropzone" id="dropzone" onclick="document.getElementById('streamFileInput').click()">
+                <input type="file" id="streamFileInput" accept="video/*,.mp4,.mkv,.mov,.webm,.flv,.ts" hidden>
+                <div class="dropzone-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <h3>Stream-Video hier hineinziehen oder auswählen</h3>
+                <p>OBS-Aufnahme, Twitch-Export oder Highlight-Reel — direkte Verarbeitung ohne Qualitätsverlust</p>
+                <div class="dropzone-formats">
+                  <span class="chip">MP4</span>
+                  <span class="chip">MKV</span>
+                  <span class="chip">MOV</span>
+                  <span class="chip">WebM</span>
+                  <span class="chip">FLV / TS</span>
+                </div>
+              </div>
+
+              <!-- Upload Progress -->
+              <div id="uploadProgressBox" style="display:none;margin-top:16px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px;">
+                  <strong id="uploadFileName">stream.mp4</strong>
+                  <span class="mono" id="uploadPctText">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="uploadProgressFill" style="width:0%"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                  <span style="font-size:12px;color:var(--muted)" id="uploadBytesText">Lade hoch...</span>
+                  <button class="btn btn-danger btn-sm" onclick="cancelUpload()">Abbrechen</button>
+                </div>
+              </div>
+
+              <!-- Uploaded Ready Preview -->
+              <div id="uploadedReadyBox" style="display:none;">
+                <div class="uploaded-preview">
+                  <img id="uploadedThumb" alt="Stream Vorschau">
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="chip green">Upload bereit</span>
+                      <span class="mono" style="font-size:12px;color:var(--muted)" id="uploadedMetaInfo"></span>
+                    </div>
+                    <div class="field" style="margin:8px 0 0;">
+                      <input type="text" id="uploadedTitleInput" placeholder="Titel für diesen Stream">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode B: Twitch VOD -->
+            <div id="sourceTwitchPane" style="display:none;">
+              <div class="section-title">
+                <span>1. Twitch VOD oder Kanal auswählen</span>
+                <span class="chip purple">1080p60 + Chat-Analyse</span>
+              </div>
+
+              <div class="field">
+                <label>Twitch VOD URL (oder leer lassen für neuesten Stream)</label>
+                <input type="url" id="twitchVodUrl" placeholder="https://www.twitch.tv/videos/2930634621">
+              </div>
+
+              <div class="inline-2col">
+                <div class="field">
+                  <label>Twitch Kanalname</label>
+                  <input type="text" id="twitchChannelInput" placeholder="ayzekat">
+                </div>
+                <div class="field">
+                  <label>&nbsp;</label>
+                  <button class="btn btn-secondary" style="width:100%" onclick="loadChannelVods()">Letzte VODs laden</button>
+                </div>
+              </div>
+
+              <div id="vodPickerList" class="vod-list"></div>
+            </div>
+
+            <!-- Live 5-Step Autopilot Tracker -->
+            <div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                <strong style="font-size:14.5px;" id="pipelineStatusTitle">Pipeline-Status: Bereit</strong>
+                <span class="mono chip cyan" id="pipelinePctBadge">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="pipelineProgressFill" style="width:0%"></div>
+              </div>
+
+              <div class="stepper" id="pipelineStepper">
+                <div class="step-item" data-step="ingest">
+                  <span class="step-num">SCHRITT 1</span>
+                  <span class="step-label">Stream Ingest</span>
+                </div>
+                <div class="step-item" data-step="transcribe">
+                  <span class="step-num">SCHRITT 2</span>
+                  <span class="step-label">Whisper KI</span>
+                </div>
+                <div class="step-item" data-step="detect">
+                  <span class="step-num">SCHRITT 3</span>
+                  <span class="step-label">Viral-Highlights</span>
+                </div>
+                <div class="step-item" data-step="render">
+                  <span class="step-num">SCHRITT 4</span>
+                  <span class="step-label">9:16 &amp; Captions</span>
+                </div>
+                <div class="step-item" data-step="upload">
+                  <span class="step-num">SCHRITT 5</span>
+                  <span class="step-label">Auto-Upload</span>
+                </div>
+              </div>
+
+              <div class="log-feed mono" id="pipelineLogFeed">Bereit — wähle eine Stream-Datei oder Twitch VOD aus und starte den Autopilot.</div>
+            </div>
+          </div>
+
+          <!-- Right: Autopilot Config & Launch -->
+          <div class="card-panel">
+            <div class="section-title">
+              <span>2. Autopilot &amp; Viral-Einstellungen</span>
+              <span class="chip cyan">KI-Automatik</span>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Voll-Autopilot Upload</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">Nach dem Schnitt automatisch auf verknüpfte Konten hochladen</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="optAutopilot" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label>
+                <span>Ziel-Plattformen</span>
+                <a href="javascript:switchView('accounts')" style="color:var(--cyan);text-decoration:none;font-size:12px;">Konten verknüpfen →</a>
+              </label>
+              <div class="plat-toggle-grid">
+                <button type="button" class="plat-toggle selected" data-plat="tiktok" onclick="toggleAutoPlatform('tiktok')">
+                  <strong>TikTok</strong>
+                  <small id="autoSubTiktok">Prüfe...</small>
+                </button>
+                <button type="button" class="plat-toggle selected" data-plat="youtube" onclick="toggleAutoPlatform('youtube')">
+                  <strong>YT Shorts</strong>
+                  <small id="autoSubYoutube">Prüfe...</small>
+                </button>
+                <button type="button" class="plat-toggle selected" data-plat="instagram" onclick="toggleAutoPlatform('instagram')">
+                  <strong>IG Reels</strong>
+                  <small id="autoSubInstagram">Prüfe...</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="inline-2col">
+              <div class="field">
+                <label>Sichtbarkeit beim Upload</label>
+                <select id="optPrivacy">
+                  <option value="private">Entwurf / Privat (Empfohlen)</option>
+                  <option value="unlisted">Nicht gelistet (Unlisted)</option>
+                  <option value="public">Direkt Öffentlich posten</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Anzahl viraler Clips: <span class="mono" id="optMaxClipsVal">5</span></label>
+                <input type="range" id="optMaxClips" min="1" max="10" value="5" oninput="document.getElementById('optMaxClipsVal').textContent=this.value" style="margin-top:8px;accent-color:var(--purple);">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Fokus-Themen / Keywords (optional — boostet genau diese Storys)</label>
+              <input type="text" id="optFocusTopics" placeholder="z.B. 10.000€ Scam, Polizei, Politik, Ausraster">
+            </div>
+
+            <div class="field">
+              <label>Viraler Untertitel-Style</label>
+              <div class="style-grid" id="captionStylePicker">
+                <div class="style-pill selected" data-style="hormozi" onclick="selectCaptionStyle('hormozi')">
+                  <div class="style-preview-word" style="color:#facc15;">HORMOZI</div>
+                  <div style="font-size:11px;color:var(--muted)">Gold Pop</div>
+                </div>
+                <div class="style-pill" data-style="neon" onclick="selectCaptionStyle('neon')">
+                  <div class="style-preview-word" style="color:#22d3ee;">CYBER</div>
+                  <div style="font-size:11px;color:var(--muted)">Neon Cyan</div>
+                </div>
+                <div class="style-pill" data-style="fire" onclick="selectCaptionStyle('fire')">
+                  <div class="style-preview-word" style="color:#fb923c;">VIRAL</div>
+                  <div style="font-size:11px;color:var(--muted)">Fire Orange</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-2col">
+              <div class="field">
+                <label>9:16 Schnitt-Layout</label>
+                <select id="optLayoutMode">
+                  <option value="auto">Auto (Gameplay + Story-Cam)</option>
+                  <option value="gameplay">Split-Screen (Cam + Game)</option>
+                  <option value="story_cam">Story-Cam Fokus</option>
+                  <option value="fullscreen">Vollbild 9:16 (ohne Cam)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Retention-Fortschrittsbalken</label>
+                <select id="optRetentionBar">
+                  <option value="true">Aktiv (empfohlen)</option>
+                  <option value="false">Aus</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-hero" id="launchPipelineBtn" onclick="launchAutopilot()" style="margin-top:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span id="launchBtnLabel">Autopilot starten: Schneiden &amp; Hochladen</span>
+            </button>
+
+            <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;">
+              1080×1920 · 60 FPS · -14 LUFS Loudness · Wort-für-Wort Hormozi Captions
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CLIPS STUDIO ==================== -->
+      <section class="view-panel" id="view-clips">
+        <div class="page-header">
+          <div>
+            <h1>Clips Studio</h1>
+            <p>Alle automatisch erkannten Storytimes &amp; Highlights — ansehen, feinjustieren, Style wechseln oder mit 1 Klick überall posten.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="refreshAll(true)">Aktualisieren</button>
+            <button class="btn btn-primary" onclick="switchView('autopilot')">+ Neuer Stream</button>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-label">Streams verarbeitet</div>
+            <div class="stat-val" id="statStreams">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">9:16 Clips bereit</div>
+            <div class="stat-val" id="statClips">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Höchster Viral Score</div>
+            <div class="stat-val" style="color:var(--yellow)" id="statTopScore">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Uploads abgeschlossen</div>
+            <div class="stat-val" style="color:var(--green)" id="statUploads">0</div>
+          </div>
+        </div>
+
+        <div id="clipsContainer"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: KONTEN VERKNÜPFEN ==================== -->
+      <section class="view-panel" id="view-accounts">
+        <div class="page-header">
+          <div>
+            <h1>Konten verknüpfen</h1>
+            <p>Verbinde TikTok, YouTube Shorts und Instagram Reels einmalig — danach übernimmt der Autopilot jeden Upload komplett automatisch.</p>
+          </div>
+          <span class="chip green" id="accountsSummaryChip">0 von 3 Plattformen aktiv</span>
+        </div>
+
+        <div class="accounts-grid">
+          <!-- Featured All-in-One Upload-Post Hub -->
+          <div class="account-card featured">
+            <div class="account-head">
+              <div class="account-id">
+                <div class="plat-logo hub">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:17px;">All-in-One Autopilot (Upload-Post)</strong>
+                    <span class="chip purple">Empfohlen · 2 Min Setup</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--muted)">Verknüpft TikTok, YouTube Shorts &amp; Instagram Reels gleichzeitig über einen einzigen API-Key</div>
+                </div>
+              </div>
+              <span class="chip" id="badgeUploadPost">Nicht verbunden</span>
+            </div>
+
+            <div class="inline-2col">
+              <div class="field" style="margin:0;">
+                <label>Upload-Post API Key</label>
+                <input type="password" id="credUpKey" placeholder="up_live_...">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Upload-Post Profil-Name / User</label>
+                <input type="text" id="credUpUser" placeholder="ayzekat">
+              </div>
+            </div>
+
+            <div class="account-actions">
+              <button class="btn btn-primary" onclick="saveAccountBlock('upload_post')">Speichern &amp; Verknüpfen</button>
+              <button class="btn btn-secondary" onclick="testAccount('upload_post')">Verbindung testen</button>
+              <button class="btn btn-danger" onclick="disconnectAccount('upload_post')">Trennen</button>
+              <a class="btn btn-secondary" href="https://app.upload-post.com" target="_blank" rel="noopener">Upload-Post öffnen ↗</a>
+            </div>
+          </div>
+
+          <!-- YouTube Shorts OAuth 2.0 -->
+          <div class="account-card">
+            <div class="account-head">
+              <div class="account-id">
+                <div class="plat-logo yt">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                </div>
+                <div>
+                  <strong>YouTube Shorts</strong>
+                  <div style="font-size:12px;color:var(--muted)" id="subYoutube">Google OAuth 2.0 (YouTube Data API v3)</div>
+                </div>
+              </div>
+              <span class="chip" id="badgeYoutube">Nicht verbunden</span>
+            </div>
+
+            <p class="account-desc">
+              Lade deine Google Cloud <code>client_secret.json</code> hoch (oder füge sie ein) und klicke auf <b>Mit Google verbinden</b>. Redirect-URI: <code class="mono" id="ytRedirectHint"></code>
+            </p>
+
+            <div class="field" style="margin:0;">
+              <label>
+                <span>Google client_secret.json</span>
+                <label style="color:var(--cyan);cursor:pointer;margin:0;">
+                  JSON-Datei laden
+                  <input type="file" accept=".json,application/json" hidden onchange="loadJsonIntoTextarea(this, 'credYtSecret')">
+                </label>
+              </label>
+              <textarea id="credYtSecret" rows="3" placeholder='{"web":{"client_id":"...","client_secret":"..."}}'></textarea>
+            </div>
+
+            <div class="account-actions">
+              <button class="btn btn-secondary" onclick="saveAccountBlock('youtube')">JSON speichern</button>
+              <button class="btn btn-youtube" onclick="startOAuth('youtube')">Mit Google verbinden</button>
+              <button class="btn btn-secondary btn-sm" onclick="testAccount('youtube')">Test</button>
+              <button class="btn btn-danger btn-sm" onclick="disconnectAccount('youtube')">Trennen</button>
+            </div>
+          </div>
+
+          <!-- TikTok -->
+          <div class="account-card">
+            <div class="account-head">
+              <div class="account-id">
+                <div class="plat-logo tt">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1 0-5.78c.3 0 .59.04.86.12V9.01a6.3 6.3 0 0 0-.86-.06A6.34 6.34 0 0 0 3.15 15.3 6.34 6.34 0 0 0 9.49 21.6a6.34 6.34 0 0 0 6.34-6.34V8.85a8.26 8.26 0 0 0 4.76 1.5V6.9c-.34 0-.68-.07-1-.21z"/></svg>
+                </div>
+                <div>
+                  <strong>TikTok</strong>
+                  <div style="font-size:12px;color:var(--muted)" id="subTiktok">Content Posting API &amp; OAuth 2.0</div>
+                </div>
+              </div>
+              <span class="chip" id="badgeTiktok">Nicht verbunden</span>
+            </div>
+
+            <p class="account-desc">
+              Entweder direkten <code>TIKTOK_ACCESS_TOKEN</code> hinterlegen oder Client Key + Secret für den 1-Klick TikTok OAuth-Login nutzen.
+            </p>
+
+            <div class="field" style="margin:0;">
+              <label>TikTok Access Token (direkt)</label>
+              <input type="password" id="credTtToken" placeholder="act....">
+            </div>
+
+            <div class="inline-2col">
+              <div class="field" style="margin:0;">
+                <label>OAuth Client Key (optional)</label>
+                <input type="text" id="credTtClientKey" placeholder="aw...">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>OAuth Client Secret (optional)</label>
+                <input type="password" id="credTtClientSecret" placeholder="secret...">
+              </div>
+            </div>
+
+            <div class="account-actions">
+              <button class="btn btn-secondary" onclick="saveAccountBlock('tiktok')">Speichern</button>
+              <button class="btn btn-tiktok" onclick="startOAuth('tiktok')">Mit TikTok verbinden</button>
+              <button class="btn btn-secondary btn-sm" onclick="testAccount('tiktok')">Test</button>
+              <button class="btn btn-danger btn-sm" onclick="disconnectAccount('tiktok')">Trennen</button>
+            </div>
+          </div>
+
+          <!-- Instagram Reels -->
+          <div class="account-card" style="grid-column: 1 / -1;">
+            <div class="account-head">
+              <div class="account-id">
+                <div class="plat-logo ig">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                </div>
+                <div>
+                  <strong>Instagram Reels (Meta Graph API)</strong>
+                  <div style="font-size:12px;color:var(--muted)" id="subInstagram">Direkter Reels-Publish für Business/Creator Konten (oder automatisch via Upload-Post)</div>
+                </div>
+              </div>
+              <span class="chip" id="badgeInstagram">Nicht verbunden</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+              <div class="field" style="margin:0;">
+                <label>Instagram Business User ID</label>
+                <input type="text" id="credIgUser" placeholder="178414...">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Meta Long-Lived Access Token</label>
+                <input type="password" id="credIgToken" placeholder="EAA...">
+              </div>
+              <div class="field" style="margin:0;">
+                <label>Öffentliche Server-URL (für Meta Video-Fetch)</label>
+                <input type="url" id="credPubUrl" placeholder="https://clips.deinedomain.de">
+              </div>
+            </div>
+
+            <div class="account-actions">
+              <button class="btn btn-instagram" onclick="saveAccountBlock('instagram')">Instagram speichern</button>
+              <button class="btn btn-secondary btn-sm" onclick="testAccount('instagram')">Test</button>
+              <button class="btn btn-danger btn-sm" onclick="disconnectAccount('instagram')">Trennen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: STUDIO & FACECAM ==================== -->
+      <section class="view-panel" id="view-settings">
+        <div class="page-header">
+          <div>
+            <h1>Studio &amp; Facecam Kalibrierung</h1>
+            <p>Positioniere deine Webcam exakt einmal — jeder zukünftige Stream wird automatisch perfekt im 9:16 Split-Screen zugeschnitten.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveStudioSettings()">Einstellungen speichern</button>
+        </div>
+
+        <div class="calibration-grid">
+          <div class="card-panel">
+            <div class="section-title">
+              <span>Live Facecam Vorschau (16:9 Referenz)</span>
+              <span class="chip cyan mono" id="camCoordReadout">x=0 y=0 · 532×299</span>
+            </div>
+
+            <div class="stage-16x9" id="calibrationStage">
+              <img id="calibrationPreviewImg" alt="Stream Vorschau" style="display:none;">
+              <div id="calibrationPlaceholder" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px;">
+                Lade einen Stream hoch oder scanne ein VOD, um hier ein echtes Stream-Frame zu sehen.<br>Die cyanfarbene Box zeigt deine Facecam-Position auf 1920×1080.
+              </div>
+              <div class="facecam-box" id="facecamOverlayBox"><span>FACECAM</span></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;">SCHNELL-PRESETS</div>
+              <div class="preset-grid">
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('top_left')">Oben Links (Standard)</button>
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('top_right')">Oben Rechts</button>
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('bottom_left')">Unten Links</button>
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('bottom_right')">Unten Rechts</button>
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('left_center')">Mitte Links</button>
+                <button class="btn btn-secondary btn-sm" onclick="applyCamPreset('fullscreen')">Keine Facecam (9:16 Vollbild)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="section-title"><span>Feinjustierung &amp; Creator-Profil</span></div>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">Facecam Split-Screen aktiv</div>
+                <div style="font-size:12px;color:var(--muted)">Ausschalten für Vollbild-9:16 Streams</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setFacecamEnabled" checked onchange="updateCamOverlay()">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="inline-2col">
+              <div class="field">
+                <label>Cam X (0–1920)</label>
+                <input type="number" id="camX" min="0" max="1850" step="4" value="0" oninput="updateCamOverlay()">
+              </div>
+              <div class="field">
+                <label>Cam Y (0–1080)</label>
+                <input type="number" id="camY" min="0" max="1000" step="4" value="0" oninput="updateCamOverlay()">
+              </div>
+              <div class="field">
+                <label>Cam Breite (px)</label>
+                <input type="number" id="camW" min="0" max="1920" step="4" value="532" oninput="updateCamOverlay()">
+              </div>
+              <div class="field">
+                <label>Cam Höhe (px)</label>
+                <input type="number" id="camH" min="0" max="1080" step="4" value="299" oninput="updateCamOverlay()">
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin:14px 0;padding-top:14px;">
+              <div class="inline-2col">
+                <div class="field">
+                  <label>Creator Name</label>
+                  <input type="text" id="setCreatorName" value="AyzekAT">
+                </div>
+                <div class="field">
+                  <label>Twitch Kanal (für Links/Tags)</label>
+                  <input type="text" id="setChannel" value="ayzekat">
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Whisper KI-Genauigkeit (Wort-Timings)</label>
+                <select id="setWhisperModel">
+                  <option value="tiny">Schnell (tiny)</option>
+                  <option value="base">Ausgewogen (base)</option>
+                  <option value="small" selected>Präzise (small — Empfohlen)</option>
+                  <option value="medium">Ultra-Präzise (medium — langsamer)</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%" onclick="saveStudioSettings()">Alle Studio-Defaults speichern</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

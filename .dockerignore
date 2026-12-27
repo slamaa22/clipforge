@@ -1,0 +1,13 @@
+.venv
+.git
+__pycache__
+*.pyc
+.pytest_cache
+secrets
+uploads
+output
+samples
+browser_profile
+tests
+uv.lock
+*.log

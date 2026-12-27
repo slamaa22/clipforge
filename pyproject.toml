@@ -1,0 +1,17 @@
+[project]
+name = "ayzekat-twitch-clipper"
+version = "0.1.0"
+description = "Automated Twitch VOD highlight detector, viral 9:16 split-screen editor, and TikTok/Shorts/Reels draft uploader"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "yt-dlp>=2025.1.0",
+    "faster-whisper>=1.1.0",
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "httpx>=0.27.0",
+    "playwright>=1.48.0",
+    "google-api-python-client>=2.150.0",
+    "google-auth-oauthlib>=1.2.1",
+]
