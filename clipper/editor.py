@@ -208,6 +208,10 @@ def render_vertical_clip(
     progress_bar = theme["progress_bar"]
 
     info = probe_video_info(raw_clip_path)
+    if not info.get("has_video", True) or not raw_clip_path.exists() or raw_clip_path.stat().st_size < 1024:
+        raise RuntimeError(
+            f"Rohclip enthält keinen gültigen Videostream (Größe: {raw_clip_path.stat().st_size if raw_clip_path.exists() else 0} Bytes): {raw_clip_path.name}"
+        )
     src_w = max(320, int(info.get("width") or 1920))
     src_h = max(240, int(info.get("height") or 1080))
     actual_dur = max(1.0, float(info.get("duration") or clip_duration or 10.0))
@@ -375,7 +379,10 @@ def render_vertical_clip(
             "error",
         ]
     )
-    subprocess.run(cmd, check=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(f"ffmpeg Render-Fehler ({out_video_path.name}): {err[-600:] or f'exit {proc.returncode}'}")
     return out_video_path
 
 

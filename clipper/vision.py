@@ -30,6 +30,7 @@ def probe_video_info(video_source: Path | str) -> dict[str, Any]:
 
     width, height = 1920, 1080
     m_vid = _VIDEO_STREAM_RE.search(stderr)
+    has_video = bool(m_vid)
     if m_vid:
         width, height = int(m_vid.group(1)), int(m_vid.group(2))
 
@@ -44,9 +45,10 @@ def probe_video_info(video_source: Path | str) -> dict[str, Any]:
     has_audio = bool(_AUDIO_STREAM_RE.search(stderr))
     return {
         "duration": round(duration, 2),
-        "width": width,
-        "height": height,
+        "width": width if has_video else 0,
+        "height": height if has_video else 0,
         "fps": round(fps, 2),
+        "has_video": has_video,
         "has_audio": has_audio,
     }
 

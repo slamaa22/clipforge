@@ -302,6 +302,61 @@ def test_select_pcm_tmp_dir_fallback(monkeypatch):
         assert chosen_shm == Path("/dev/shm")
 
 
+def test_parse_hls_segments_and_window():
+    from clipper.twitch import _select_hls_window, parse_hls_segments
+
+    fmp4_m3u8 = """#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-MAP:URI="init-0.mp4"
+#EXTINF:10.000,
+0.mp4
+#EXTINF:10.000,
+1.mp4
+#EXTINF:10.000,
+2.mp4
+#EXT-X-ENDLIST
+"""
+    base = "https://cdn.example.com/vod/1080p60/index-dvr.m3u8"
+    segs = parse_hls_segments(fmp4_m3u8, base)
+    assert len(segs) == 3
+    assert segs[0]["map_uri"] == "https://cdn.example.com/vod/1080p60/init-0.mp4"
+    assert segs[1]["uri"] == "https://cdn.example.com/vod/1080p60/1.mp4"
+    assert segs[1]["start"] == 10.0 and segs[1]["end"] == 20.0
+
+    win = _select_hls_window(segs, start=12.0, end=22.0, pad=1.0)
+    assert [s["uri"].split("/")[-1] for s in win] == ["1.mp4", "2.mp4"]
+
+    ts_m3u8 = """#EXTM3U
+#EXTINF:10.0,
+0.ts
+#EXTINF:10.0,
+1.ts
+"""
+    ts_segs = parse_hls_segments(ts_m3u8, base)
+    assert len(ts_segs) == 2
+    assert ts_segs[0]["map_uri"] is None
+    assert ts_segs[0]["uri"].endswith("/0.ts")
 
 
+def test_empty_mp4_rejected():
+    import pytest
+    from clipper.editor import render_vertical_clip
+    from clipper.pipeline import _is_valid_video
+    from clipper.vision import probe_video_info
 
+    with tempfile.TemporaryDirectory() as td:
+        empty = Path(td) / "corrupt.mp4"
+        empty.write_bytes(b"\x00" * 262)
+        info = probe_video_info(empty)
+        assert info["has_video"] is False
+        assert info["width"] == 0 and info["height"] == 0
+        assert _is_valid_video(empty) is False
+
+        with pytest.raises(RuntimeError, match="keinen gültigen Videostream"):
+            render_vertical_clip(
+                raw_clip_path=empty,
+                out_video_path=Path(td) / "out.mp4",
+                words=[],
+                hook_text="TEST",
+                clip_duration=5.0,
+            )

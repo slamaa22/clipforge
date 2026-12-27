@@ -37,6 +37,16 @@ def folder_name_for(vod_id: str) -> str:
     return f"v{clean}"
 
 
+def _is_valid_video(path: Path) -> bool:
+    if not path.exists() or path.stat().st_size < 10_000:
+        return False
+    try:
+        info = probe_video_info(path)
+        return bool(info.get("has_video")) and float(info.get("duration") or 0.0) >= 1.0
+    except Exception:
+        return False
+
+
 def manifest_path_for(vod_id: str) -> Path:
     return OUTPUT_DIR / folder_name_for(vod_id) / "manifest.json"
 
@@ -402,12 +412,18 @@ def run_vod_pipeline(
 
     clips_out: list[dict[str, Any]] = []
     total_c = max(1, len(candidates))
+    # Refresh stream URL after long transcription so signed URLs are never stale.
+    try:
+        stream_url = get_stream_url(vod.url, fmt="1080p60/720p60/best")
+    except Exception:
+        pass
     for idx, cand in enumerate(candidates, start=1):
         pct = 68 + int(18 * (idx / total_c))
         if progress_cb:
             progress_cb("render", pct, f"Schneide & rendere 9:16 Clip {idx}/{len(candidates)}: {cand.hook_text[:30]}...")
         raw_path = raw_dir / f"{cand.clip_id}_raw.mp4"
-        if not raw_path.exists():
+        if not _is_valid_video(raw_path):
+            raw_path.unlink(missing_ok=True)
             download_clip_segment(stream_url, cand.start, cand.end, raw_path)
 
         final_path = final_dir / f"{cand.clip_id}_9x16.mp4"
@@ -512,7 +528,8 @@ def rerender_clip(
 
     vod_dir = OUTPUT_DIR / folder_name_for(vod_id)
     raw_path = vod_dir / "raw" / f"{clip_id}_raw.mp4"
-    if trim_changed or not raw_path.exists():
+    if trim_changed or not _is_valid_video(raw_path):
+        raw_path.unlink(missing_ok=True)
         if manifest.get("source_type") == "upload" and manifest.get("source_path"):
             extract_local_clip_segment(Path(manifest["source_path"]), target["start"], target["end"], raw_path)
         else:
